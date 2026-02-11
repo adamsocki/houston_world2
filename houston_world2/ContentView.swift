@@ -11,6 +11,8 @@ import SwiftData
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var items: [Item]
+    @State private var showingDebugMenu = false
+    @State private var showingCompass = false
 
     var body: some View {
         NavigationSplitView {
@@ -25,6 +27,20 @@ struct ContentView: View {
                 .onDelete(perform: deleteItems)
             }
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    HStack {
+                        Button {
+                            showingDebugMenu = true
+                        } label: {
+                            Label("Debug", systemImage: "ant")
+                        }
+                        Button {
+                            showingCompass = true
+                        } label: {
+                            Label("Compass", systemImage: "location.north.fill")
+                        }
+                    }
+                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     EditButton()
                 }
@@ -33,6 +49,12 @@ struct ContentView: View {
                         Label("Add Item", systemImage: "plus")
                     }
                 }
+            }
+            .navigationDestination(isPresented: $showingDebugMenu) {
+                DebugMenuView()
+            }
+            .navigationDestination(isPresented: $showingCompass) {
+                CompassView()
             }
         } detail: {
             Text("Select an item")
